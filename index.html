@@ -6,6 +6,7 @@ main{min-height:100dvh;display:grid;place-items:center;padding:32px}.panel{displ
 section{width:min(600px,94%);margin:6vh auto;padding:30px;background:white;border-radius:24px}header{justify-content:space-between}section h1{margin-top:36px}#rooms button{display:block;width:100%;text-align:left;margin-top:12px;overflow-wrap:anywhere}#rooms button:before{content:"#";color:#394af5;margin-right:12px}#rooms button:after{content:"›";float:right}article{max-width:850px;margin:auto;height:100dvh;background:white;display:flex;flex-direction:column}article header,footer{padding:15px;border-bottom:1px solid #eee}article header button{white-space:nowrap;padding:10px}#feed{flex:1;overflow:auto;padding:22px;background:#f5f6fb;overscroll-behavior:contain}#feed p{text-align:center;font-size:13px}#feed div{margin-bottom:16px}small{color:#737686}#feed span{display:block;width:fit-content;max-width:82%;text-align:left;padding:11px 16px;border-radius:4px 17px 17px;background:white;overflow-wrap:anywhere;white-space:pre-wrap;margin-top:4px}.mine{text-align:right}#feed .mine span{margin-left:auto;background:#394af5;color:white;border-radius:17px 4px 17px 17px}textarea{resize:none;height:54px}footer button{white-space:nowrap}dialog{border:0;border-radius:22px;padding:28px;width:min(410px,92%)}dialog::backdrop{background:#10122470}#notice{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#222435;color:white;border-radius:14px;padding:12px 18px;width:max-content;max-width:90%}[hidden]{display:none!important}
 @media(max-width:740px){main{padding:15px}.panel{display:block;max-width:430px;border-radius:22px}.poster{height:136px;padding:18px 22px;overflow:hidden}.poster strong{font-size:20px;margin:10px 0}.art{position:absolute;right:0;bottom:0;width:48%;margin:0}.login{padding:28px 24px}h1{font-size:26px}p{margin-bottom:18px}section{padding:20px}header{font-size:13px}h2{font-size:18px}}
 .directory{border-top:1px solid #dedfea;margin-top:24px;padding-top:18px}.directory h2{font-size:18px;margin:0 0 10px}.directory small{color:#616577}.titles{max-height:200px;overflow:auto;margin:10px 0}.titles div{padding:10px 12px;border-radius:12px;background:#f4f5fd;margin:5px 0;overflow-wrap:anywhere;font-size:15px}.titles div:before{content:'# ';color:#4354ff}#members{max-height:48vh}#adminDialog{width:min(420px,92vw)}#adminDialog p{line-height:1.5}
+#attach{padding:12px;display:flex;color:#394af5;background:#eef0ff;align-items:center;justify-content:center}#pending{margin-bottom:10px;background:#f1f3ff;border-radius:12px;padding:6px 12px;display:flex;align-items:center;gap:8px}#pending[hidden]{display:none}#picked{flex:1;overflow-wrap:anywhere;font-size:14px}#removeFile{background:transparent;padding:8px;color:#3749cd}.download{display:block;max-width:100%;margin-top:5px;white-space:normal;overflow-wrap:anywhere;text-align:left;color:#2134b4;background:#eff1ff;padding:10px 12px;font-size:14px}.download:only-child{margin:0}#write textarea{flex:1;min-width:0}
 </style></head><body>
 <main id="auth"><div class="panel"><div class="poster"><div class="brand"><i></i>Moyo</div><strong>우리끼리 모여,<br>편하게 이야기해요.</strong>
 <svg class="art" viewBox="0 0 500 310" aria-hidden="true">
@@ -24,16 +25,16 @@ section{width:min(600px,94%);margin:6vh auto;padding:30px;background:white;borde
 <div role="alert" id="error" class="error"></div><button class="blue wide" id="submit">로그인</button><div class="switch"><span id="prompt">처음 오셨나요?</span> <button type="button" class="link" id="switch">회원가입</button></div><section class="directory"><h2>개설된 채팅방</h2><div class="titles" id="publicRooms"></div><small>방 이름은 공개됩니다. 처음 참여하려면 초대 링크가 필요해요.</small></section></form></div></main>
 <section hidden id="home"><header><div class="brand"><i></i>Moyo</div><div><button hidden class="link" id="admin">회원 관리</button> <b id="me"></b> <button class="link" id="logout">로그아웃</button></div></header><h1>내 채팅방</h1><p>방 이름은 누구나 볼 수 있어요. 대화는 초대받은 회원만 볼 수 있습니다.</p><form class="row" id="new"><input required maxlength="40" placeholder="새 채팅방 이름" aria-label="채팅방 이름"><button style="white-space:nowrap" class="blue">방 만들기</button></form><div id="rooms"></div><section class="directory"><h2>개설된 채팅방</h2><small>새로운 방에 참여하려면 초대 링크를 열어 주세요.</small><div class="titles" id="allRooms"></div></section></section>
 <dialog id="adminDialog"><header><h2 id="count">가입 회원</h2><button id="dismiss">닫기</button></header><p>가입 아이디만 표시합니다. 비밀번호는 조회할 수 없습니다.</p><div class="titles" id="members"></div></dialog>
-<article hidden id="chat"><header><button id="back">‹ 목록</button><h2 id="title"></h2><button class="blue" id="invite" disabled>초대 링크</button></header><div id="feed" role="log"></div><footer><form class="row" id="write"><textarea maxlength="2000" required placeholder="메시지 입력" aria-label="메시지"></textarea><button class="blue">전송</button></form><div id="status" role="status"></div></footer></article>
+<article hidden id="chat"><header><button id="back">‹ 목록</button><h2 id="title"></h2><button class="blue" id="invite" disabled>초대 링크</button></header><div id="feed" role="log"></div><footer><input hidden type="file" id="file" accept=".png,.jpg,.jpeg,.gif,.webp,.heic,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.hwpx,.zip,.mp3,.m4a,.mp4,.mov"><div hidden id="pending"><span id="picked" role="status"></span><button id="removeFile" aria-label="첨부 취소">✕</button></div><form class="row" id="write"><button type="button" id="attach" aria-label="파일 첨부" title="파일 첨부 · 최대 5MB"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="m21 11-9 9a6 6 0 0 1-8.5-8.5L13 2a4 4 0 0 1 5.66 5.66l-9.5 9.5a2 2 0 0 1-2.83-2.83L15 5.66"/></svg></button><textarea maxlength="2000" placeholder="메시지 입력" aria-label="메시지"></textarea><button id="sendBtn" class="blue">전송</button></form><div id="status" role="status"></div></footer></article>
 <dialog id="share"><header><h2>채팅방 초대</h2><button id="close">닫기</button></header><p>링크를 받은 회원은 이전 대화도 볼 수 있어요. 함께할 분에게만 보내세요.</p><input readonly id="url" aria-label="초대 주소"><button class="blue wide" id="copy">링크 복사</button></dialog><div id="notice" role="status" hidden></div>
 <script>
 const $=id=>document.getElementById(id),show=id=>['auth','home','chat'].forEach(x=>$(x).hidden=x!==id);
 let token=sessionStorage.moyo||'',signup=false,user='',room='',seq=0,cursor=0,timer,toast;
 const invite=()=>location.hash.slice(1);
 function tell(msg){$('notice').textContent=msg;$('notice').hidden=false;clearTimeout(toast);toast=setTimeout(()=>$('notice').hidden=true,3500)}
-function reset(){$('adminDialog').close();$('admin').hidden=true;$('members').replaceChildren();directory('publicRooms');seq++;room=token='';clearTimeout(timer);sessionStorage.removeItem('moyo');$('feed').replaceChildren();$('share').close();show('auth')}
+function reset(){clearFile();$('adminDialog').close();$('admin').hidden=true;$('members').replaceChildren();directory('publicRooms');seq++;room=token='';clearTimeout(timer);sessionStorage.removeItem('moyo');$('feed').replaceChildren();$('share').close();show('auth')}
 async function api(op,data={}){
- const res=await fetch('https://moyo-chat.john-tium.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,token,...data}),signal:AbortSignal.timeout(15000)}).catch(()=>{throw Error('연결을 확인하고 다시 시도해 주세요.')});
+ const res=await fetch('https://moyo-chat.john-tium.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,token,...data}),signal:AbortSignal.timeout(['upload','download'].includes(op)?90000:15000)}).catch(()=>{throw Error('연결을 확인하고 다시 시도해 주세요.')});
  if(res.status===401)reset();
  const result=await res.json().catch(()=>({error:'서버 응답 오류 · 잠시 후 다시 시도하세요.'}));
  if(!res.ok||result.error)throw Error(result.error||'요청 실패');
@@ -70,8 +71,8 @@ async function home(target){
 $('logout').onclick=async()=>{try{await api('logout')}catch(e){tell(e.message)}reset();mode(false)};
 $('new').onsubmit=async e=>{e.preventDefault();const [x,b]=e.target.elements;b.disabled=true;try{const r=await api('create',{body:x.value});x.value='';await home(r.id)}catch(e){tell(e.message)}finally{b.disabled=false}};
 $('back').onclick=()=>home();
-const feed=$('feed'),msg=$('write').elements[0];
-function enter(r){
+const feed=$('feed'),msg=$('write').querySelector('textarea');
+function enter(r){clearFile();
  room=r.id;cursor=0;msg.value='';$('title').textContent=r.title;$('invite').disabled=true;$('status').textContent='';
  feed.innerHTML='<p>최근 메시지 100개부터 표시합니다.<br>초대 링크를 복사해 대화할 분에게 보내세요.</p>';show('chat');poll(++seq)
 }
@@ -87,7 +88,23 @@ async function poll(n){
  const d=document.createElement('div'),s=document.createElement('small'),b=document.createElement('span');
  if(m.uid===user){d.className='mine';scroll=true}
  s.textContent=m.uid+' · '+new Date(m.ts).toLocaleString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
- b.textContent=m.body;d.append(s,b);feed.append(d)
+ b.textContent=m.body;
+ if(m.fid){
+ const dl=document.createElement('button');dl.className='download';dl.textContent='↓ '+m.name+' · '+sizeText(m.size);
+ const rid=room;
+ dl.onclick=async()=>{
+ dl.disabled=true;
+ try{
+ const {data}=await api('download',{rid,fid:m.fid});
+ const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+ if(bytes.length!==m.size)throw Error('파일 크기가 맞지 않습니다.');
+ const link=document.createElement('a');link.download=m.name;
+ link.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+ }catch(e){tell(e.message)}finally{dl.disabled=false}
+ };b.append(dl)
+ }
+ d.append(s,b);feed.append(d)
  }
  if(scroll)feed.scrollTop=feed.scrollHeight
  }catch(e){if(n===seq)$('status').textContent=e.message+' · 재연결 중'}
@@ -95,9 +112,28 @@ async function poll(n){
 }
 document.onvisibilitychange=()=>{if(room&&!document.hidden)poll(++seq)};
 msg.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$('write').requestSubmit()}};
+const picker=$('file'),sizeText=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024)+' KB';
+function clearFile(){picker.value='';$('picked').textContent='';$('pending').hidden=true}
+$('removeFile').onclick=clearFile;
+$('attach').onclick=()=>picker.click();
+picker.onchange=()=>{
+ const f=picker.files[0];if(!f)return clearFile();
+ if(!f.size||f.size>5242880||f.name.length>180||!picker.accept.split(',').some(ext=>f.name.toLowerCase().endsWith(ext))){
+ clearFile();return tell('5MB 이하의 사진, 문서, ZIP, 음성 또는 동영상 파일을 선택하세요.')
+ }
+ $('picked').textContent=f.name+' · '+sizeText(f.size);$('pending').hidden=false
+};
+function encodeFile(f){return new Promise((resolve,reject)=>{
+ const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=()=>reject(Error('파일 읽기 실패'));r.readAsDataURL(f)
+})}
 $('write').onsubmit=async e=>{
- e.preventDefault();const b=e.target.elements[1],rid=room,body=msg.value;if(b.disabled||!body.trim())return;b.disabled=true;
- try{await api('send',{rid,body});if(room===rid){if(msg.value===body)msg.value='';msg.focus();poll(++seq)}}catch(e){tell(e.message)}finally{b.disabled=false}
+ e.preventDefault();const b=$('sendBtn'),rid=room,body=msg.value,f=picker.files[0];if(b.disabled||(!body.trim()&&!f))return;
+ b.disabled=$('attach').disabled=$('removeFile').disabled=true;
+ try{
+ if(f){b.textContent='전송 중';const data=await encodeFile(f);if(room!==rid)return;await api('upload',{rid,body,file:{name:f.name,data}})}
+ else await api('send',{rid,body});
+ if(room===rid){clearFile();if(msg.value===body)msg.value='';msg.focus();poll(++seq)}
+ }catch(e){tell(e.message)}finally{b.textContent='전송';b.disabled=$('attach').disabled=$('removeFile').disabled=false}
 };
 $('invite').onclick=()=>{$('copy').textContent='링크 복사';$('share').showModal()};
 $('close').onclick=()=>$('share').close();
