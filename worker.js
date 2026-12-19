@@ -17,6 +17,7 @@ export default {async fetch(req,{DB}){
     const query=(s,...v)=>DB.prepare(s).bind(...v);
     if(!ready){
       await DB.batch([
+        'CREATE TABLE IF NOT EXISTS admins(uid TEXT PRIMARY KEY REFERENCES accounts(uid))',
         'CREATE TABLE IF NOT EXISTS accounts(uid TEXT PRIMARY KEY,salt TEXT,h TEXT)',
         'CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,uid TEXT,expires INTEGER)',
         'CREATE TABLE IF NOT EXISTS rooms(id TEXT PRIMARY KEY,title TEXT,invite TEXT UNIQUE)',
@@ -34,6 +35,9 @@ export default {async fetch(req,{DB}){
       return row.n>max;
     }
     const slow=()=>err('요청이 많습니다. 잠시 후 다시 시도해 주세요.',429);
+    if(op==='directory'){
+      return reply({titles:(await query('SELECT title FROM rooms ORDER BY rowid DESC').all()).results.map(r=>r.title)});
+    }
     if(op==='login'||op==='signup'){
       if(typeof uid!=='string'||!/^[a-z0-9가-힣_-]{3,24}$/.test(uid)||typeof p!=='string'||!/^([a-f0-9]{64})$/.test(p))return err('아이디 형식을 확인하세요.');
       if(await limit('ip'+await digest(req.headers.get('CF-Connecting-IP')||''),300000,30)||await limit('id'+uid,300000,12))return slow();
@@ -49,7 +53,14 @@ export default {async fetch(req,{DB}){
     const key=await digest(String(token)),user=(await query('SELECT uid FROM sessions WHERE token=? AND expires>?',key,now).first())?.uid;
     if(!user)return err('다시 로그인해 주세요.',401);
     if(op==='logout'){await query('DELETE FROM sessions WHERE token=?',key).run();return reply({})}
-    if(op==='list')return reply({user,rooms:(await query('SELECT id,title FROM rooms JOIN members ON id=rid WHERE uid=? ORDER BY members.rowid DESC',user).all()).results});
+    if(op==='admin'||op==='list'){
+      const admin=!!await query('SELECT 1 FROM admins WHERE uid=?',user).first();
+      if(op==='admin'){
+        if(!admin)return err('관리자만 조회할 수 있습니다.',403);
+        return reply({users:(await query('SELECT uid FROM accounts ORDER BY uid').all()).results.map(r=>r.uid)});
+      }
+      return reply({user,admin,rooms:(await query('SELECT id,title FROM rooms JOIN members ON id=rid WHERE uid=? ORDER BY members.rowid DESC',user).all()).results});
+    }
     if(op==='create'||op==='join'){
       if(await limit('rooms'+user,60000,10))return slow();
       let id=random(),batch=[];
