@@ -12,7 +12,7 @@ let ready=false;
 export default {async fetch(req,{DB}){
   if(req.method==='OPTIONS')return new Response(null,{headers});
   if(req.method!=='POST')return reply({service:'Moyo'});
-  if(req.headers.get('Origin')!==headers['Access-Control-Allow-Origin']||req.headers.get('Content-Type')!=='application/json'||Number(req.headers.get('Content-Length'))>14000)return reply({},403);
+  if(req.headers.get('Origin')!==headers['Access-Control-Allow-Origin']||req.headers.get('Content-Type')!=='application/json'||Number(req.headers.get('Content-Length'))>7050000)return reply({},403);
   try{
     const query=(s,...v)=>DB.prepare(s).bind(...v);
     if(!ready){
@@ -23,12 +23,15 @@ export default {async fetch(req,{DB}){
         'CREATE TABLE IF NOT EXISTS rooms(id TEXT PRIMARY KEY,title TEXT,invite TEXT UNIQUE)',
         'CREATE TABLE IF NOT EXISTS members(uid TEXT,rid TEXT,PRIMARY KEY(uid,rid))',
         'CREATE TABLE IF NOT EXISTS posts(id INTEGER PRIMARY KEY,rid TEXT,uid TEXT,body TEXT,ts INTEGER)',
+        'CREATE TABLE IF NOT EXISTS attachments(fid TEXT PRIMARY KEY,rid TEXT NOT NULL,name TEXT NOT NULL,size INTEGER NOT NULL)',
+        'CREATE TABLE IF NOT EXISTS attachment_parts(fid TEXT,part INTEGER,data TEXT NOT NULL,PRIMARY KEY(fid,part))',
+        'CREATE TABLE IF NOT EXISTS post_files(post_id INTEGER PRIMARY KEY,fid TEXT UNIQUE)',
         'CREATE INDEX IF NOT EXISTS timeline ON posts(rid,id)',
         'CREATE TABLE IF NOT EXISTS limits(k TEXT PRIMARY KEY,n INTEGER,until INTEGER)'
       ].map(s=>DB.prepare(s)));
       ready=true;
     }
-    const {op,uid,p,token,rid,invite,body,after}=await req.json(),now=Date.now();
+    const {op,uid,p,token,rid,invite,body,after,file,fid}=await req.json(),now=Date.now();
     const err=(error,status=400)=>reply({error},status);
     async function limit(key,ms,max){
       const row=await query('INSERT INTO limits VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=CASE WHEN until<=? THEN 1 ELSE n+1 END, until=CASE WHEN until<=? THEN excluded.until ELSE until END RETURNING n',key,now+ms,now,now).first();
@@ -76,6 +79,27 @@ export default {async fetch(req,{DB}){
     }
     const room=await query('SELECT invite FROM rooms JOIN members ON rooms.id=members.rid WHERE uid=? AND rid=?',user,String(rid)).first();
     if(!room)return err('참여 권한이 없습니다.',403);
+    if(op==='download'){
+      if(typeof fid!=='string'||!await query('SELECT 1 FROM attachments WHERE fid=? AND rid=?',fid,rid).first())return err('첨부파일을 찾을 수 없습니다.',404);
+      if(await limit('download'+user,60000,30))return slow();
+      const parts=await query('SELECT data FROM attachment_parts WHERE fid=? ORDER BY part',fid).all();
+      return reply({data:parts.results.map(x=>x.data).join('')});
+    }
+    if(op==='upload'){
+      if(typeof body!=='string'||body.length>2000||typeof file?.name!=='string'||file.name.length>180||/[\\/\x00-\x1f\u202a-\u202e\u2066-\u2069]/.test(file.name)||
+        !/^.+\.(png|jpe?g|gif|webp|heic|pdf|txt|csv|docx?|xlsx?|pptx?|hwp|hwpx|zip|mp3|m4a|mp4|mov)$/i.test(file.name))return err('지원하지 않는 파일명 또는 형식입니다.');
+      const data=file.data;
+      if(typeof data!=='string'||!data.length||data.length%4||data.length>6990508||/[^A-Za-z0-9+/]/.test(data.replace(/={1,2}$/, '')))return err('첨부파일을 확인하세요.');
+      const size=data.length*3/4-(data.endsWith('==')?2:data.endsWith('=')?1:0);
+      if(size>5242880)return err('파일은 5MB까지 보낼 수 있습니다.');
+      if(await limit('files'+user,60000,6))return slow();
+      const id=random(),batch=[query('INSERT INTO attachments VALUES(?,?,?,?)',id,rid,file.name,size)];
+      for(let i=0;i<data.length;i+=524288)batch.push(query('INSERT INTO attachment_parts VALUES(?,?,?)',id,i,data.slice(i,i+524288)));
+      batch.push(query('INSERT INTO posts(rid,uid,body,ts) VALUES(?,?,?,?)',rid,user,body.trim(),now),
+        query('INSERT INTO post_files(post_id,fid) SELECT MAX(id),? FROM posts WHERE rid=?',id,rid));
+      await DB.batch(batch);
+      return reply({fid:id});
+    }
     if(op==='send'){
       if(typeof body!=='string'||!body.trim()||body.length>2000)return err('메시지는 1~2,000자로 입력하세요.');
       if(await limit('send'+user,10000,15))return slow();
@@ -84,7 +108,7 @@ export default {async fetch(req,{DB}){
     }
     if(op==='read'){
       const next=Number.isSafeInteger(after)&&after>0;
-      const rows=(await query('SELECT id,uid,body,ts FROM posts WHERE rid=? AND id>? ORDER BY id '+(next?'ASC':'DESC')+' LIMIT 100',rid,next?after:0).all()).results;
+      const rows=(await query('SELECT p.id,p.uid,p.body,p.ts,a.fid,a.name,a.size FROM posts p LEFT JOIN post_files f ON f.post_id=p.id LEFT JOIN attachments a ON a.fid=f.fid AND a.rid=p.rid WHERE p.rid=? AND p.id>? ORDER BY id '+(next?'ASC':'DESC')+' LIMIT 100',rid,next?after:0).all()).results;
       return reply({invite:room.invite,posts:next?rows:rows.reverse()});
     }
     return err('요청을 확인하세요.');
