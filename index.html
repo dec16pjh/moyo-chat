@@ -5,6 +5,7 @@
 main{min-height:100dvh;display:grid;place-items:center;padding:32px}.panel{display:grid;grid-template-columns:1.05fr 1fr;width:min(980px,100%);background:white;border-radius:30px;overflow:hidden;box-shadow:0 18px 60px #302e4810;border:1px solid #0001}.poster{background:#ffea90;padding:38px 42px 0;position:relative;display:flex;flex-direction:column}.poster strong{font-size:clamp(34px,3.2vw,46px);line-height:1.22;letter-spacing:-.07em;margin:54px 0 28px}.art{margin:auto -42px 0;width:calc(100% + 84px);display:block}.login{padding:64px 14%;align-self:center}.pass{position:relative}.pass input{padding-right:52px}.pass button{position:absolute;right:2px;top:1px;background:white;color:#636675;height:calc(100% - 2px);display:grid;place-items:center}.link{background:none;color:#394af5;padding:5px}.switch{text-align:center;color:#686b78;margin-top:22px;font-size:14px}.error{color:#bd393b;font-size:14px;margin-top:10px}.login .brand{display:none}
 section{width:min(600px,94%);margin:6vh auto;padding:30px;background:white;border-radius:24px}header{justify-content:space-between}section h1{margin-top:36px}#rooms button{display:block;width:100%;text-align:left;margin-top:12px;overflow-wrap:anywhere}#rooms button:before{content:"#";color:#394af5;margin-right:12px}#rooms button:after{content:"›";float:right}article{max-width:850px;margin:auto;height:100dvh;background:white;display:flex;flex-direction:column}article header,footer{padding:15px;border-bottom:1px solid #eee}article header button{white-space:nowrap;padding:10px}#feed{flex:1;overflow:auto;padding:22px;background:#f5f6fb;overscroll-behavior:contain}#feed p{text-align:center;font-size:13px}#feed div{margin-bottom:16px}small{color:#737686}#feed span{display:block;width:fit-content;max-width:82%;text-align:left;padding:11px 16px;border-radius:4px 17px 17px;background:white;overflow-wrap:anywhere;white-space:pre-wrap;margin-top:4px}.mine{text-align:right}#feed .mine span{margin-left:auto;background:#394af5;color:white;border-radius:17px 4px 17px 17px}textarea{resize:none;height:54px}footer button{white-space:nowrap}dialog{border:0;border-radius:22px;padding:28px;width:min(410px,92%)}dialog::backdrop{background:#10122470}#notice{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#222435;color:white;border-radius:14px;padding:12px 18px;width:max-content;max-width:90%}[hidden]{display:none!important}
 @media(max-width:740px){main{padding:15px}.panel{display:block;max-width:430px;border-radius:22px}.poster{height:136px;padding:18px 22px;overflow:hidden}.poster strong{font-size:20px;margin:10px 0}.art{position:absolute;right:0;bottom:0;width:48%;margin:0}.login{padding:28px 24px}h1{font-size:26px}p{margin-bottom:18px}section{padding:20px}header{font-size:13px}h2{font-size:18px}}
+.directory{border-top:1px solid #dedfea;margin-top:24px;padding-top:18px}.directory h2{font-size:18px;margin:0 0 10px}.directory small{color:#616577}.titles{max-height:200px;overflow:auto;margin:10px 0}.titles div{padding:10px 12px;border-radius:12px;background:#f4f5fd;margin:5px 0;overflow-wrap:anywhere;font-size:15px}.titles div:before{content:'# ';color:#4354ff}#members{max-height:48vh}#adminDialog{width:min(420px,92vw)}#adminDialog p{line-height:1.5}
 </style></head><body>
 <main id="auth"><div class="panel"><div class="poster"><div class="brand"><i></i>Moyo</div><strong>우리끼리 모여,<br>편하게 이야기해요.</strong>
 <svg class="art" viewBox="0 0 500 310" aria-hidden="true">
@@ -20,8 +21,9 @@ section{width:min(600px,94%);margin:6vh auto;padding:30px;background:white;borde
 <form class="login" id="credentials"><h1 id="heading">로그인</h1><p id="intro">아이디와 비밀번호를 입력해 주세요.</p>
 <label for="uid">아이디</label><input id="uid" required minlength="3" maxlength="24" autocomplete="username" autocapitalize="off" placeholder="아이디 입력">
 <label for="pw">비밀번호</label><div class="pass"><input type="password" required id="pw" autocomplete="current-password" minlength="10" maxlength="128" placeholder="비밀번호 입력"><button type="button" id="eye" aria-label="비밀번호 보기" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12Q12-4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-<div role="alert" id="error" class="error"></div><button class="blue wide" id="submit">로그인</button><div class="switch"><span id="prompt">처음 오셨나요?</span> <button type="button" class="link" id="switch">회원가입</button></div></form></div></main>
-<section hidden id="home"><header><div class="brand"><i></i>Moyo</div><div><b id="me"></b> <button class="link" id="logout">로그아웃</button></div></header><h1>내 채팅방</h1><p>방을 만들거나 받은 초대 링크를 열어 참여하세요.</p><form class="row" id="new"><input required maxlength="40" placeholder="새 채팅방 이름" aria-label="채팅방 이름"><button style="white-space:nowrap" class="blue">방 만들기</button></form><div id="rooms"></div></section>
+<div role="alert" id="error" class="error"></div><button class="blue wide" id="submit">로그인</button><div class="switch"><span id="prompt">처음 오셨나요?</span> <button type="button" class="link" id="switch">회원가입</button></div><section class="directory"><h2>개설된 채팅방</h2><div class="titles" id="publicRooms"></div><small>방 이름은 공개됩니다. 처음 참여하려면 초대 링크가 필요해요.</small></section></form></div></main>
+<section hidden id="home"><header><div class="brand"><i></i>Moyo</div><div><button hidden class="link" id="admin">회원 관리</button> <b id="me"></b> <button class="link" id="logout">로그아웃</button></div></header><h1>내 채팅방</h1><p>방 이름은 누구나 볼 수 있어요. 대화는 초대받은 회원만 볼 수 있습니다.</p><form class="row" id="new"><input required maxlength="40" placeholder="새 채팅방 이름" aria-label="채팅방 이름"><button style="white-space:nowrap" class="blue">방 만들기</button></form><div id="rooms"></div><section class="directory"><h2>개설된 채팅방</h2><small>새로운 방에 참여하려면 초대 링크를 열어 주세요.</small><div class="titles" id="allRooms"></div></section></section>
+<dialog id="adminDialog"><header><h2 id="count">가입 회원</h2><button id="dismiss">닫기</button></header><p>가입 아이디만 표시합니다. 비밀번호는 조회할 수 없습니다.</p><div class="titles" id="members"></div></dialog>
 <article hidden id="chat"><header><button id="back">‹ 목록</button><h2 id="title"></h2><button class="blue" id="invite" disabled>초대 링크</button></header><div id="feed" role="log"></div><footer><form class="row" id="write"><textarea maxlength="2000" required placeholder="메시지 입력" aria-label="메시지"></textarea><button class="blue">전송</button></form><div id="status" role="status"></div></footer></article>
 <dialog id="share"><header><h2>채팅방 초대</h2><button id="close">닫기</button></header><p>링크를 받은 회원은 이전 대화도 볼 수 있어요. 함께할 분에게만 보내세요.</p><input readonly id="url" aria-label="초대 주소"><button class="blue wide" id="copy">링크 복사</button></dialog><div id="notice" role="status" hidden></div>
 <script>
@@ -29,7 +31,7 @@ const $=id=>document.getElementById(id),show=id=>['auth','home','chat'].forEach(
 let token=sessionStorage.moyo||'',signup=false,user='',room='',seq=0,cursor=0,timer,toast;
 const invite=()=>location.hash.slice(1);
 function tell(msg){$('notice').textContent=msg;$('notice').hidden=false;clearTimeout(toast);toast=setTimeout(()=>$('notice').hidden=true,3500)}
-function reset(){seq++;room=token='';clearTimeout(timer);sessionStorage.removeItem('moyo');$('feed').replaceChildren();$('share').close();show('auth')}
+function reset(){$('adminDialog').close();$('admin').hidden=true;$('members').replaceChildren();directory('publicRooms');seq++;room=token='';clearTimeout(timer);sessionStorage.removeItem('moyo');$('feed').replaceChildren();$('share').close();show('auth')}
 async function api(op,data={}){
  const res=await fetch('https://moyo-chat.john-tium.workers.dev/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,token,...data}),signal:AbortSignal.timeout(15000)}).catch(()=>{throw Error('연결을 확인하고 다시 시도해 주세요.')});
  if(res.status===401)reset();
@@ -58,7 +60,7 @@ async function home(target){
  history.replaceState(null,'',location.pathname)
  }
  const data=await api('list');if(n!==seq)return;
- user=$('me').textContent=data.user;
+ user=$('me').textContent=data.user;$('admin').hidden=!data.admin;directory('allRooms');
  for(const r of data.rooms){
  const b=document.createElement('button');b.textContent=r.title;b.onclick=()=>enter(r);$('rooms').append(b)
  }
@@ -100,5 +102,21 @@ $('write').onsubmit=async e=>{
 $('invite').onclick=()=>{$('copy').textContent='링크 복사';$('share').showModal()};
 $('close').onclick=()=>$('share').close();
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('url').value);$('copy').textContent='복사 완료 ✓'}catch{$('url').select();$('copy').textContent='선택된 주소를 직접 복사하세요'}};
-mode(false);if(token)home();
+function rows(id,items){
+ $(id).replaceChildren(...items.map(item=>{const d=document.createElement('div');d.textContent=item;return d}))
+}
+async function directory(id){
+ $(id).textContent='불러오는 중…';
+ try{const {titles}=await api('directory');rows(id,titles);if(!titles.length)$(id).textContent='아직 개설된 방이 없습니다.'}
+ catch(e){$(id).textContent='목록을 불러오지 못했습니다.'}
+}
+$('dismiss').onclick=()=>$('adminDialog').close();
+$('adminDialog').onclose=()=>$('members').replaceChildren();
+$('admin').onclick=async()=>{
+ const session=token;
+ try{const {users}=await api('admin');if(!token||token!==session)return;
+ $('count').textContent='가입 회원 '+users.length+'명';rows('members',users);$('adminDialog').showModal()
+ }catch(e){tell(e.message)}
+};
+mode(false);if(token)home();else directory('publicRooms');
 </script></body></html>
